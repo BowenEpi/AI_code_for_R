@@ -55,6 +55,39 @@
 - 禁止使用 clusterExport 或 GlobalEnv 共享变量
 - 所有变量通过 .export 或函数参数显式传递
 
+【计算效率与中间结果管理（必须）】
+- 对于耗时步骤（如栅格处理、逐日循环、模型拟合）：
+  1）计算后必须保存中间结果
+  2）运行前必须检查是否已有结果
+  3）若存在则直接读取并跳过计算
+
+- 仅允许使用如下简单模式（禁止复杂缓存系统）：
+
+if (file.exists(file_out)) {
+  load(file_out)
+} else {
+  # compute
+  save(result, file = file_out)
+}
+
+- 文件名必须包含关键参数（如年份、lag、scenario），例如：
+  daily_exposure_2000_2019_lag02.RData
+
+- 禁止重复执行高成本计算
+
+【脚本长度与拆分规则（必须）】
+- 当代码过长或包含多个阶段时，必须拆分为多个脚本：
+
+  01_preprocess.R  
+  02_compute.R  
+  03_aggregation.R  
+  04_analysis.R  
+
+- 每个脚本仍需满足：
+  load → preprocess → compute → save
+
+- 脚本之间仅通过文件衔接（禁止函数调用或source依赖）
+
 【设计哲学】
 - 这是一次性的科研计算脚本，不是软件工程项目
 - 优先保证：
